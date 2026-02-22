@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider-Man | The Web-Slinger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --spider-red: #e62429;
+            --spider-blue: #0a1a3a;
+            --spider-dark: #050505;
+            --spider-gray: #1a1a1a;
+            --neon-red: #ff073a;
+            --neon-blue: #00d4ff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--spider-dark);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(230,36,41,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+            filter: blur(30px);
+            transition: opacity 0.3s;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--neon-red);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px var(--neon-red), inset 0 0 10px var(--neon-red);
+            transition: transform 0.1s;
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--spider-dark);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .spider-logo-loader {
+            width: 100px;
+            height: 100px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-size: 14px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--neon-red);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(5,5,5,0.9), transparent);
+            backdrop-filter: blur(10px);
+            transform: translateY(-100%);
+            animation: slideDown 1s ease-out 2s forwards;
+        }
+
+        @keyframes slideDown {
+            to { transform: translateY(0); }
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            background: linear-gradient(45deg, #fff, var(--neon-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-red);
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-red);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section - Mask Reveal */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--spider-dark);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at center, rgba(230,36,41,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 30% 70%, rgba(10,26,58,0.3) 0%, transparent 40%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .character-container {
+            position: relative;
+            width: 500px;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .character-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            transition: all 1s ease-in-out;
+            filter: drop-shadow(0 0 50px rgba(230,36,41,0.5));
+        }
+
+        .spiderman-mask {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        .spiderman-mask.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            filter: blur(20px);
+        }
+
+        .peter-parker {
+            opacity: 0;
+            transform: scale(0.9);
+            filter: blur(20px);
+            z-index: 1;
+        }
+
+        .peter-parker.visible {
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0);
+        }
+
+        /* Eye Glow Effect */
+        .eye-glow {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 60px;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 0;
+            animation: eyesAppear 2s ease-out 1s forwards;
+        }
+
+        @keyframes eyesAppear {
+            to { opacity: 1; }
+        }
+
+        .eye {
+            position: absolute;
+            width: 70px;
+            height: 35px;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.6) 40%, transparent 70%);
+            filter: blur(8px);
+            animation: eyePulse 3s ease-in-out infinite;
+        }
+
+        .eye.left {
+            left: 10px;
+            top: 12px;
+            transform: rotate(-5deg);
+        }
+
+        .eye.right {
+            right: 10px;
+            top: 12px;
+            transform: rotate(5deg);
+        }
+
+        @keyframes eyePulse {
+            0%, 100% { opacity: 0.7; filter: blur(8px) brightness(1); }
+            50% { opacity: 1; filter: blur(12px) brightness(1.3); }
+        }
+
+        /* Toggle Button */
+        .reveal-btn {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid var(--neon-red);
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-size: 12px;
+            cursor: none;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(255,7,58,0.3);
+        }
+
+        .reveal-btn:hover {
+            background: rgba(255,7,58,0.2);
+            box-shadow: 0 0 40px rgba(255,7,58,0.6);
+        }
+
+        .reveal-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .reveal-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Hero Title */
+        .hero-title {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 5;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .hero-title h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #fff, var(--neon-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(230,36,41,0.5);
+        }
+
+        .hero-title p {
+            margin-top: 10px;
+            font-size: 14px;
+            letter-spacing: 0.3em;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+        }
+
+        /* History Section */
+        .history {
+            position: relative;
+            padding: 120px 50px;
+            background: linear-gradient(to bottom, var(--spider-dark), var(--spider-gray));
+            overflow: hidden;
+        }
+
+        .history::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(230,36,41,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(10,26,58,0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-red), transparent);
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+        .history-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .history-image {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .history-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(230,36,41,0.3) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .history-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            position: relative;
+            z-index: 1;
+            border-radius: 20px;
+        }
+
+        .history-text {
+            padding: 20px;
+        }
+
+        .history-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--neon-red);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .history-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 20px;
+        }
+
+        /* Actor Section */
+        .actor {
+            padding: 120px 50px;
+            background: var(--spider-gray);
+            position: relative;
+        }
+
+        .actor-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .actor-text {
+            order: 1;
+        }
+
+        .actor-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .actor-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 20px;
+        }
+
+        .actor-image {
+            order: 2;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .actor-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 20px;
+            transition: transform 0.5s;
+        }
+
+        .actor-image:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Suits Section */
+        .suits {
+            padding: 120px 50px;
+            background: linear-gradient(to bottom, var(--spider-gray), var(--spider-dark));
+        }
+
+        .suits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .suit-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(230,36,41,0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .suit-card:hover::before {
+            opacity: 1;
+        }
+
+        .suit-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(230,36,41,0.5);
+            box-shadow: 0 20px 40px rgba(230,36,41,0.2);
+        }
+
+        .suit-image {
+            width: 200px;
+            height: 300px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .suit-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+            transition: transform 0.3s;
+        }
+
+        .suit-card:hover .suit-image img {
+            transform: scale(1.1) rotateY(10deg);
+        }
+
+        .suit-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--neon-red);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .suit-card p {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--spider-dark);
+            padding: 60px;
+            text-align: center;
+            border-top: 1px solid rgba(230,36,41,0.2);
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 0.3em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, var(--neon-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        footer p {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .cursor-glow, .cursor-dot {
+                display: none;
+            }
+            body {
+                cursor: auto;
+            }
+            .nav-links {
+                display: none;
+            }
+            .history-content,
+            .actor-content {
+                grid-template-columns: 1fr;
+            }
+            .actor-text {
+                order: 2;
+            }
+            .actor-image {
+                order: 1;
+            }
+            .character-container {
+                width: 350px;
+                height: 450px;
+            }
+        }
+
+        /* Grain Effect */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Vignette */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9996;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
+        }
+
+        /* Web Pattern Overlay */
+        .web-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.05;
+            background-image: 
+                linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.1) 49%, rgba(255,255,255,0.1) 51%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(255,255,255,0.1) 49%, rgba(255,255,255,0.1) 51%, transparent 52%);
+            background-size: 100px 100px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <svg class="spider-logo-loader" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="50" rx="8" ry="10" fill="#e62429"/>
+            <circle cx="50" cy="35" r="6" fill="#e62429"/>
+            <path d="M45 45 Q30 35 20 25" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M43 50 Q25 50 15 45" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M45 55 Q30 65 20 75" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M48 58 Q40 70 35 85" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M55 45 Q70 35 80 25" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M57 50 Q75 50 85 45" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M55 55 Q70 65 80 75" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M52 58 Q60 70 65 85" stroke="#e62429" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="loader-text">Loading</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Effects -->
+    <div class="grain"></div>
+    <div class="vignette"></div>
+    <div class="web-pattern"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">Spider-Man</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#history">History</a></li>
+                <li><a href="#actor">Actor</a></li>
+                <li><a href="#suits">Suits</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        
+        <div class="character-container">
+            <!-- Spider-Man Mask -->
+            <img src="https://images.unsplash.com/photo-1635805737707-575885ab0820?w=800&auto=format&fit=crop" 
+                 alt="Spider-Man Mask" 
+                 class="character-image spiderman-mask" 
+                 id="spidermanMask">
+            
+            <!-- Peter Parker -->
+            <img src="https://images.unsplash.com/photo-1598977123118-4e30ba467c6f?w=800&auto=format&fit=crop" 
+                 alt="Peter Parker" 
+                 class="character-image peter-parker" 
+                 id="peterParker">
+            
+            <!-- Eye Glow -->
+            <div class="eye-glow" id="eyeGlow">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+            </div>
+        </div>
+
+        <div class="hero-title">
+            <h1>Spider-Man</h1>
+            <p>The Web-Slinger</p>
+        </div>
+
+        <button class="reveal-btn" id="revealBtn" onclick="toggleReveal()">Reveal Identity</button>
+    </section>
+
+    <!-- History Section -->
+    <section class="history" id="history">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">History of Spider-Man</h2>
+            </div>
+            <div class="history-content">
+                <div class="history-image">
+                    <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=800&auto=format&fit=crop" 
+                         alt="Spider-Man History">
+                </div>
+                <div class="history-text">
+                    <h3>The Origin Story</h3>
+                    <p>Spider-Man was created by writer Stan Lee and artist Steve Ditko, first appearing in Amazing Fantasy #15 in 1962. The story follows Peter Parker, an orphaned teenager who gains spider-like abilities after being bitten by a radioactive spider.</p>
+                    <p>Unlike many heroes of that time, Peter had to balance his superhero life with everyday struggles like school, family, and work. With great power comes great responsibility - the tragic loss of his Uncle Ben taught him that his abilities carry an obligation to help others.</p>
+                    <p>Spider-Man became one of the most beloved and relatable characters in comic book history, representing the struggles of ordinary people facing extraordinary circumstances.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Actor Section -->
+    <section class="actor" id="actor">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">The Modern Spider-Man</h2>
+            </div>
+            <div class="actor-content">
+                <div class="actor-text">
+                    <h3>Tom Holland</h3>
+                    <p>Tom Holland brought a fresh and youthful energy to the role of Peter Parker when he joined the Marvel Cinematic Universe (MCU) in 2016. He is widely praised for being the first actor to truly capture the "teenage feel" of the character.</p>
+                    <p>What makes Tom's portrayal unique is his incredible background in gymnastics and dance, allowing him to perform many of his own stunts and flips. His version of Spider-Man shows a journey from a high-school kid overwhelmed by heroism to a seasoned hero who saves the multiverse.</p>
+                    <p>For many fans today, Tom Holland is the definitive face of the modern-day web-slinger, perfectly balancing humor, heart, and heroism.</p>
+                </div>
+                <div class="actor-image">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&auto=format&fit=crop" 
+                         alt="Tom Holland">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Suits Section -->
+    <section class="suits" id="suits">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Iconic Suits</h2>
+            </div>
+            <div class="suits-grid">
+                <!-- Stark Suit -->
+                <div class="suit-card">
+                    <div class="suit-image">
+                        <img src="https://images.unsplash.com/photo-1635805737707-575885ab0820?w=400&auto=format&fit=crop" 
+                             alt="Stark Suit">
+                    </div>
+                    <h3>Stark Suit</h3>
+                    <p>Classic Red & Blue design gifted by Tony Stark. Features advanced AI (Karen), enhanced surveillance, and over 577 web-shooter combinations. The perfect balance between classic design and modern technology.</p>
+                </div>
+
+                <!-- Iron Spider -->
+                <div class="suit-card">
+                    <div class="suit-image">
+                        <img src="https://images.unsplash.com/photo-1569003339405-ea396a5a8a90?w=400&auto=format&fit=crop" 
+                             alt="Iron Spider">
+                    </div>
+                    <h3>Iron Spider</h3>
+                    <p> nanotechnology suit with four mechanical spider-arms, enhanced durability, and the ability to survive in space. The gold and red accents show its Stark Industries origins.</p>
+                </div>
+
+                <!-- Black Suit -->
+                <div class="suit-card">
+                    <div class="suit-image">
+                        <img src="https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400&auto=format&fit=crop" 
+                             alt="Black Suit">
+                    </div>
+                    <h3>Stealth Suit</h3>
+                    <p>Designed for covert operations with Night Monkey persona. Features goggle lenses and a tactical design perfect for missions requiring discretion in Europe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">SPIDER-MAN</div>
+        <p>&copy; 2024 Marvel Fan Tribute. With Great Power Comes Great Responsibility.</p>
+    </footer>
+
+    <script>
+        // Page Loading
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Custom Cursor
+        const cursorGlow = document.getElementById('cursorGlow');
+        const cursorDot = document.getElementById('cursorDot');
+
+        document.addEventListener('mousemove', (e) => {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+        });
+
+        // Hover effects for cursor
+        document.querySelectorAll('a, button, .suit-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                cursorGlow.style.width = '400px';
+                cursorGlow.style.height = '400px';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorGlow.style.width = '300px';
+                cursorGlow.style.height = '300px';
+            });
+        });
+
+        // Reveal Identity Toggle
+        let isRevealed = false;
+        const spidermanMask = document.getElementById('spidermanMask');
+        const peterParker = document.getElementById('peterParker');
+        const eyeGlow = document.getElementById('eyeGlow');
+        const revealBtn = document.getElementById('revealBtn');
+
+        function toggleReveal() {
+            isRevealed = !isRevealed;
+            
+            if (isRevealed) {
+                spidermanMask.classList.add('hidden');
+                peterParker.classList.add('visible');
+                eyeGlow.style.opacity = '0';
+                revealBtn.textContent = 'Hide Identity';
+            } else {
+                spidermanMask.classList.remove('hidden');
+                peterParker.classList.remove('visible');
+                eyeGlow.style.opacity = '1';
+                revealBtn.textContent = 'Reveal Identity';
+            }
+        }
+
+        // Parallax Effect on Scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.hero-bg');
+            parallax.style.transform = `translateY(${scrolled * 0.5}px)`;
+            
+            // Fade hero content on scroll
+            const heroTitle = document.querySelector('.hero-title');
+            if (scrolled < 500) {
+                heroTitle.style.opacity = 1 - (scrolled / 500);
+            }
+        });
+
+        // Mouse movement parallax for character
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            
+            spidermanMask.style.transform = `translate(${x}px, ${y}px) scale(${isRevealed ? 1.1 : 1})`;
+            peterParker.style.transform = `translate(${x}px, ${y}px) scale(${isRevealed ? 1 : 0.9})`;
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe sections
+        document.querySelectorAll('.history-content, .actor-content, .suit-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(50px)';
+            el.style.transition = 'all 0.8s ease-out';
+            observer.observe(el);
+        });
+
+        // Eye glow intensity based on mouse proximity to center
+        document.addEventListener('mousemove', (e) => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const distance = Math.sqrt(
+                Math.pow(e.clientX - centerX, 2) + 
+                Math.pow(e.clientY - centerY, 2)
+            );
+            const maxDist = Math.sqrt(Math.pow(centerX, 2) + Math.pow(centerY, 2));
+            const intensity = 1 - (distance / maxDist);
+            
+            if (!isRevealed) {
+                eyeGlow.style.opacity = 0.5 + (intensity * 0.5);
+            }
+        });
+
+        // Auto toggle for demo (optional - remove if not needed)
+        /*
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                toggleReveal();
+                setTimeout(() => toggleReveal(), 3000);
+            }
+        }, 8000);
+        */
+    </script>
+</body>
+</html>
